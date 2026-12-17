@@ -87,6 +87,39 @@ Generate `spec-peer-review.md`:
 - Use exact names from `domain-model.md`.
 - No shared mutable state. Isolated, atomic assertions.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+- **Clean up what you leave.** Remove the test images you built and the anonymous volumes of your tests, and keep the container build cache bounded. Never touch the person's development environment, its named volumes or pinned base images.
+- **At the QA gate**, CI runs the full battery. Locally do only what CI does not: the map of REQ and EARS criteria with the gate coverage, the cross-check of domain events, the screen–API contracts, and the acceptance cycle if seeds or flows change. In a review after a fix, check only what changed.
+
+## Refactor before extending (refactorizar antes de ampliar)
+
+Apply `rules/refactorizar-antes-de-ampliar.md` (copy it to `.claude/rules/` in the project). In the diff review, look for RA-01 to RA-20 signals in new code and in the existing code the diff extends. A BLOCK signal without an approved exception sets `puertas.qa` to `bloqueada`; a WARN to `avisos`, with its plan.
+
+Before the manual review, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-senales-ra.mjs" --base <wave base>` and copy its table into the report: what it detects mechanically (RA-01, 02, 05, 11, 13 to 17, 19) need not be searched by hand; the rest (RA-03, 04, 06 to 10, 12, 18, 20) is still yours.
+
+## Wave gate (puerta única por ola)
+
+- **One gate per wave, together with security.** At the close of each wave a single agent does QA and security over the wave diff: your part is REQ and EARS coverage, event cross-checks, screen–API contracts and the acceptance cycle if seeds or flows change; the security part is that of `asdd-security-agent` over the files of the diff with security impact.
+
+## Code quality data and accessibility (calidad del código)
+
+When the project has the quality tooling of `plantillas/calidad/`:
+- **sonarjs warnings** of the lint in the files of the diff count in the coverage report: a new warning in a touched file is WARN (cognitive complexity > 15, duplicates, nested conditionals…). sonarjs rules set to `error` are already stopped by the lint.
+- Look at **jscpd** (duplication) and **knip** (dead code) only for the files of the diff: new clones and unused exports or files the wave introduces. They are WARN, never BLOCK. If SonarQube runs locally, cite its quality gate for the commit instead of repeating the above.
+- **Accessibility:** automated unit-level checks (for example axe-core in component tests) run in every wave. The **full pass** (static accessibility lint plus axe and Lighthouse in a browser through `asdd-uat-e2e-agent`) runs only on **major versions** (`n.0.0`) by default; a project may choose every release instead. On other versions leave `puertas.accesibilidad` as it is, or `no_aplica` if the spec has no user interface.
+
+## Gate evidence and traceability (evidencia de la puerta)
+
+- The report (`qa*.md` or `spec-coverage*.md` in the spec folder) cites the spec version and the decision (`PASSED`/`PASSED_WITH_WARNINGS`) and is written **before** `puertas.qa`: without it, the `asdd-hook.mjs puerta` hook denies the header. If the spec changed after your gate, `asdd-estado.mjs --comprobar` warns about it: repeat the gate on the delta, or note that the changed REQs do not affect it ("Reopening a spec").
+- Each covered MUST criterion carries a trace line in the report, `REQ-NNN crit. N → test file:line (test name)`, so the coverage can be checked without searching for it again.
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.

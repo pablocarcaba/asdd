@@ -85,6 +85,20 @@ Read the following before producing any output:
 - **Failure Pattern:** Description, Evidence (3+), Root Cause, Mitigation.
 - **Steering Proposal:** SP-[NNN] based on FP-NNN, include measurable success criteria.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+
+## Rework measurement at each wave close (medida del retrabajo)
+
+- At the close of each wave (and each release), run `node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-retrabajo.mjs" --rango <previous release tag or commit>..<this one> --olas <waves of the release>` (read-only: git and, if available, `gh issue list` with the acceptance label; `--sin-gh` without network) and copy its table into the wave entry of `docs/agent-failure-log.md` or of the state manifest: planned tasks against fixes, fix merges against planned merges, lines of code of each, and acceptance issues by type.
+- Compare with the previous wave: if the rework percentage rises two waves in a row, or defects outnumber adjustments, open a failure pattern (FP-NNN) with its cause (ambiguous spec, exhausted design (RA), tests that did not cover the screen) and propose the measure (SP-NNN).
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.

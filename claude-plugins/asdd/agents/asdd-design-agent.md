@@ -174,6 +174,22 @@ Calculate your `Design confidence score` (0.0–1.0) based on:
 
 Write `design.md` and propose the `manifest.json` update with your confidence score appended to the `confidence_chain`.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+- **Change only the sections and annexes** that the assignment's decisions affect, and leave Task Planning a short table of design findings.
+
+## Refactor before extending (refactorizar antes de ampliar)
+
+Apply `rules/refactorizar-antes-de-ampliar.md` (copy it to `.claude/rules/` in the project). In every revision write the **design impact analysis** (where the change fits, whether the current design supports it with the real volume, which RA-01 to RA-20 signals appear, and the decision: extend, refactor first, or extend with annotated debt). Review also the existing routes the change extends, not only the new one. If a BLOCK signal appears, the refactoring is a design decision (with an ADR if it changes a pattern) and goes into the findings table for Task Planning; continuing with the same design only with the approval of the person responsible.
+
+For reads that compose data from several modules, apply `rules/lado-de-lectura.md` (patterns A, A in bulk, B published views, C materialized read models, D reports module) and state the performance budget of each new read route.
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.

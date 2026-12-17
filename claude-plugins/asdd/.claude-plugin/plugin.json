@@ -38,6 +38,7 @@
     "./agents/asdd-security-agent.md",
     "./agents/asdd-spec-agent.md",
     "./agents/asdd-task-planning-agent.md",
+    "./agents/asdd-uat-e2e-agent.md",
     "./agents/asdd-validation-agent.md"
   ],
   "hooks": "./hooks/hooks.json"

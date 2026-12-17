@@ -102,6 +102,30 @@ Findings: [Total Count] | Critical: [Count]
 - Verify that no business logic has been altered.
 - Ensure compliance with all rules rules.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+- **Clean up what you leave.** Remove the test images you built and the anonymous volumes of your tests, and keep the container build cache bounded. Never touch the person's development environment, its named volumes or pinned base images.
+
+## Refactor before extending (refactorizar antes de ampliar)
+
+Apply `rules/refactorizar-antes-de-ampliar.md` (copy it to `.claude/rules/` in the project). Include the RA-01 to RA-20 signals in the detection, BLOCK first (N+1, loading to count, cross-module composition in memory, locks in reads, work repeated per event or poll, duplicated domain logic). Every proposal follows "same result, fewer queries": existing tests without changing assertions, and a test that pins the improvement.
+
+For the inventory, `node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-senales-ra.mjs" --todo` lists every mechanical signal of the repository with its file and line; prioritize with it, and remove any `ra-permitido` your refactoring leaves without purpose.
+
+## Data-driven quality (calidad basada en datos)
+
+When the project has the quality tooling of `plantillas/calidad/`:
+- Base RF findings on measured data, not impressions: the `sonarjs` warnings of the lint (especially `cognitive-complexity` > 15, `no-identical-functions`, `no-nested-conditional`, `no-nested-template-literals`), jscpd clones and what knip reports as dead code. Cite the rule, the file and the figure.
+- If SonarQube runs locally, use its analysis of the commit to prioritize by technical debt.
+- When a refactoring brings a rule of the "rules with existing findings" list (lint configuration) to 0, propose removing it from the list so it becomes `error`. Never add a rule to that list to hide a new finding.
+- Intentional duplicates (for example contract types that mirror a module's domain so contracts do not depend on module internals) are not findings.
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.

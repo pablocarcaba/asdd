@@ -149,6 +149,28 @@ Last updated: [ISO date]
 - [ ] All `REQ-NNN` traced.
 - [ ] Task granularity rules followed.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+- **Re-plan only the affected waves and tasks.** Do not rewrite unchanged task cards. Scripted checks only over what you touch.
+
+## Refactor before extending (refactorizar antes de ampliar)
+
+Apply `rules/refactorizar-antes-de-ampliar.md` (copy it to `.claude/rules/` in the project). If the design asks for a refactoring (impact analysis, RA signals), the refactoring task goes **before** the functional one in the same wave, with a "same result" criterion (existing tests pass without changing assertions) and, for RA-01, RA-02 and RA-06, a test that pins the number of queries (the same with 3 and with 300 rows). If you see a BLOCK signal the design does not address, do not plan on top of it: return it to Design as a finding.
+
+## Wave economy (economía de las olas)
+
+- **Closed context pack per batch.** Each batch of `tasks.md` carries everything its agent needs: the concrete EARS criteria (REQ and criterion number, copied), the design excerpt that applies (section and minimal text), the files to create or touch and, for UI work, the validated screen mock-up it reproduces. With the pack, the agent does not need to read the whole spec or design or explore the code.
+- **Fewer, larger batches:** 6 to 8 batches per wave (not 12 or more), grouping tasks of the same module to save agent start-ups.
+- **One gate per wave.** At the close of each wave a single agent runs QA and security over the wave diff; the full battery runs in the pull request CI.
+- **Screens from the validated mock-ups:** UI tasks translate the approved high-fidelity design into the project's component library and design tokens; they do not redesign.
+- **Model per batch:** propose for each wave which batches are mechanical (screens, CRUD, migrations, tests: a faster model) and which touch delicate domain logic (money, corrections, state machines: the strongest model). The person decides before each wave is launched.
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.

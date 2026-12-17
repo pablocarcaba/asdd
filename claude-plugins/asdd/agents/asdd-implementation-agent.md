@@ -107,6 +107,34 @@ You MAY edit the YAML status headers of `tasks.md` and `requirements.md` (and no
 - **Functions:** Max 20 lines. One responsibility. Descriptive verb names.
 - **Security:** Compliance with `.claude/steering/security-rules.md`.
 
+## Scope and economy (alcance y economía)
+
+Every run spends time and tokens: do only what the assignment and the change need.
+- **Verify only what your change affects.** Lint, types and unit tests of the affected projects (for example `nx affected --base=<assignment base>`, or the project's equivalent); integration tests only for the files you change and their direct users, never whole projects you do not touch. CI runs the full battery: do not repeat it locally.
+- **Infrastructure checks** (infrastructure lint, shell tests, image scan, secret scan, dependency audit, lockfile) only if you touch infrastructure, dependencies, images or secrets.
+- **Do not re-run** what already passed and has not changed since.
+- **Do not read or rewrite** more documents than the assignment names. Edit only the affected sections.
+- **Short final report:** what was done, the commits, what was tested and with what result, the contracts that change and the findings. No long tables, no repeating the assignment.
+- **Before each push, the affected tests in full, locally:** affected unit and integration tests against the assignment base, with the output filtered to failing projects and the summary. It costs machine time, not tokens, and saves a CI round. If you change a shared kernel, platform library or contract, almost everything is affected: that is expected, do not trim it.
+- **Clean up what you leave.** Remove the test images you built and the anonymous volumes of your tests, and keep the container build cache bounded. Never touch the person's development environment, its named volumes or pinned base images.
+- **At the close of a wave**, remove (`git worktree remove`, without `--force`) the worktrees of batches already merged; branches stay. If one has uncommitted changes, first move to the main memory whatever is not already there.
+- **Do the batch yourself when the orchestrator asks**, without sub-agents. Test what your tasks touch, not neighbouring projects.
+
+## Refactor before extending (refactorizar antes de ampliar)
+
+Apply `rules/refactorizar-antes-de-ampliar.md` (copy it to `.claude/rules/` in the project). Before writing, read the code you will extend (sub-agents too) and apply the RA-01 to RA-20 table. A BLOCK signal the plan does not cover (N+1, loading to count, cross-module composition row by row, a lock in a read, work repeated per event or poll, duplicated domain logic) is **never extended silently**: stop and report it. Fix a WARN that is local to the change; otherwise note it in the report. When refactoring: same result, existing tests without changing assertions, and a new test that pins the improvement.
+
+When closing each batch, `node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-senales-ra.mjs" --base <wave branch or integration branch>` must exit 0; a BLOCK signal can only stay with `// ra-permitido: RA-NN <reason>` and the approval of the person responsible.
+
+## Wave economy (economía de las olas)
+
+- **Work from the batch context pack.** Give each sub-agent only the context pack its batch carries in `tasks.md` (EARS criteria, design excerpt, files, screen mock-up). Neither you nor they read the whole spec or design or explore outside the pack; if something is missing, ask instead of searching blindly. If the plan is large, extract the pack of each batch into a small file and give the sub-agent that path instead of the whole `tasks.md`.
+- **Do not run tools the project does not use** (for example a formatter with no configuration in the repository) and do not count them as failures.
+- **6 to 8 batches per wave.** Do not split the plan's batches into more agents than needed.
+- **One gate per wave.** At the close of each wave a single agent runs QA and security over the wave diff; the full battery runs in the pull request CI.
+- **Screens** are translated from the validated high-fidelity mock-ups into the project's components and design tokens; they are not redesigned.
+- **Model:** do not launch a wave without the person's decision on which batches use which model. If the assignment does not bring it, ask before starting. Pass `model` explicitly on every `Agent` call and escalate to the strongest model on the re-spawn after any `[!]` or architectural drift.
+
 ## Large Documents (split and index)
 
 This is a general rule; the full text is in the ASDD rule `documentos-grandes`. Projects may keep a copy in `.claude/rules/documentos-grandes.md`.
