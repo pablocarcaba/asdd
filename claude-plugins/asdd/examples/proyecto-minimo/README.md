@@ -16,6 +16,8 @@ open .claude/state/estado-asdd.html           # read-only dashboard
 claude --plugin-dir ../.. --plugin-dir ../../../asdd-panel   # side panel; /asdd-panel reopens it
 ```
 
-In that session, edit a header (for example `estado: aprobada` in `facturacion/requirements.md`) and the panel updates within a few seconds. Launching any subagent shows it under "Agentes en marcha" until it stops.
+In that session, edit a header yourself (for example `estado: aprobada` in `facturacion/requirements.md`, in your editor or with a `!` command) and the panel updates within a few seconds. Ask Claude to do the same and the gate guard denies it: only the person approves. Launching any subagent shows it under "Agentes en marcha" until it stops.
+
+Each spec folder carries the gate reports that back its header (the gate guard asks for them before a gate is set to `pasada` or `avisos`). `exportar-informes` shows a **reopening warning** on purpose: its QA report cites version 3 while the spec is at version 4, so `--comprobar` lists `puertas.qa` as a gate to repeat (it warns, it does not fail).
 
 Generated files under `.claude/state/` are ignored by git (see `.gitignore`).

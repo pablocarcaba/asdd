@@ -1,7 +1,7 @@
 {
   "name": "asdd",
-  "description": "Agentic Specification-Driven Development framework for Claude Code. Provides 13 specialized agents, pipeline hooks (agent chaining plus asynchronous pipeline-status tracking), 5 discovery skills, quality-gate, pipeline-status and large-document (split and index) rules, and a dependency-free status generator (estado-asdd.json) to orchestrate AI-driven software development from intent to production.",
-  "version": "1.1.0",
+  "description": "Agentic Specification-Driven Development framework for Claude Code. Provides 14 specialized agents (including browser-driven acceptance testing), pipeline hooks (agent chaining, asynchronous pipeline-status tracking and a gate guard that denies unapproved or unevidenced status changes), 5 discovery skills, rules (quality gates, pipeline status with reopening, large documents, refactor before extending, read side with published views, CI without avoidable failures, dependency alerts, an optional acceptance branch and a security rules template), dependency-free scripts (status generator, exhausted-design signal detector, rework measurement) and quality and security tooling templates to orchestrate AI-driven software development from intent to production.",
+  "version": "1.2.0",
   "author": {
     "name": "FFactory Team",
     "email": "edwin@ffactory.io"

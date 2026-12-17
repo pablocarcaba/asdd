@@ -41,6 +41,9 @@ Each agent operates within a single, well-defined scope. No agent performs anoth
 | Security Agent | Pre-deployment compliance scan | 0.95 |
 | Observability Agent | Telemetry instrumentation and validation | 0.85 |
 | DevOps Agent | CI/CD pipeline automation | 0.85 |
+| UAT E2E Agent | Runs the acceptance plan in the browser against a local environment, opens one issue per problem, and keeps repeatable Playwright flows | — |
+
+Every agent also carries a **Scope and economy** section: it verifies only what its change affects, does not re-run what already passed, and writes a short report. Agents that extend code apply **refactor before extending** (impact analysis and exhausted-design signals, checked by `asdd-senales-ra.mjs`), and implementation runs in **waves** of 6–8 batches with a closed context pack each and a single QA + security gate per wave.
 
 ---
 

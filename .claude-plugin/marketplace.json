@@ -10,10 +10,10 @@
   "plugins": [
     {
       "name": "asdd",
-      "description": "Agentic Specification-Driven Development framework for Claude Code. Provides 13 specialized agents, 11 pipeline hooks, 5 discovery skills, and quality-gate rules to orchestrate AI-driven software development from intent to production.",
+      "description": "Agentic Specification-Driven Development framework for Claude Code. Provides 14 specialized agents, pipeline hooks with a gate guard, 5 discovery skills, quality-gate and engineering rules, dependency-free status, design-signal and rework scripts, and quality and security tooling templates to orchestrate AI-driven software development from intent to production.",
       "source": "./claude-plugins/asdd",
       "category": "productivity",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "FFactory Team",
         "email": "edwin@ffactory.io"
@@ -21,7 +21,15 @@
       "homepage": "https://ffactory-inc.github.io/asdd",
       "repository": "https://github.com/ffactory-inc/asdd",
       "license": "MIT",
-      "keywords": ["ASDD", "specification-driven", "agentic", "pipeline", "framework", "agents", "development"],
+      "keywords": [
+        "ASDD",
+        "specification-driven",
+        "agentic",
+        "pipeline",
+        "framework",
+        "agents",
+        "development"
+      ],
       "tags": [
         "productivity",
         "collaboration",
@@ -39,7 +47,12 @@
       "category": "productivity",
       "version": "0.2.0",
       "license": "MIT",
-      "keywords": ["ASDD", "panel", "pipeline", "estado"]
+      "keywords": [
+        "ASDD",
+        "panel",
+        "pipeline",
+        "estado"
+      ]
     }
   ]
 }

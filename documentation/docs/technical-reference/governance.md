@@ -225,6 +225,20 @@ Every agent pipeline defines a **Hallucination Budget**: a maximum tolerable rat
 
 ---
 
+## Deterministic gates
+
+A gate is not passed because an agent says so. Whatever a script can decide is decided by a script with an exit code; agents interpret only what is left.
+
+| Mechanism | What it guarantees |
+|---|---|
+| **Gate guard** (`asdd-hook.mjs puerta`, synchronous `PreToolUse` hook) | No agent can write `estado: aprobada`: only the person approves, in git. No agent can set `puertas.validacion`, `qa` or `seguridad` to `pasada`/`avisos` unless the gate report in the spec folder cites the current spec `version` and the decision. Off with `"guardianDePuertas": false` |
+| **Reopening warnings** (`asdd-estado.mjs --comprobar`) | When a spec changes after a gate, the gates whose report no longer cites the current version are listed. This enables a **selective reset**: repeat only those gates, on the changed requirements, instead of the whole pipeline |
+| **Design signals** (`asdd-senales-ra.mjs`) | Exhausted-design signals (N+1, loading to count, cross-module composition, locks in reads…) in the diff stop a batch unless explicitly justified |
+| **Rework metric** (`asdd-retrabajo.mjs`) | The share of each wave spent fixing earlier work, and acceptance issues by type; the Knowledge Agent opens a failure pattern when it rises two waves in a row |
+| **Repeatable acceptance** (`asdd-uat-e2e-agent` + Playwright) | Every passed acceptance case becomes a flow that can be re-run in seconds after each fix |
+
+---
+
 ## Knowledge Agent governance functions
 
 The Knowledge Agent is not just a learning system — it is the primary governance enforcement mechanism.
