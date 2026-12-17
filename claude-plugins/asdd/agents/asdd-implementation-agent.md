@@ -105,7 +105,7 @@ You MAY edit the YAML status headers of `tasks.md` and `requirements.md` (and no
 - **Architecture:** Controller → Service → Repository layer separation.
 - **Separation:** No circular imports. No business logic in controllers.
 - **Functions:** Max 20 lines. One responsibility. Descriptive verb names.
-- **Security:** Compliance with `.claude/steering/security-rules.md`.
+- **Security:** Compliance with `.claude/rules/security-rules.md` (template in `rules/plantillas/reglas-de-seguridad.md`).
 
 ## Scope and economy (alcance y economía)
 
