@@ -137,7 +137,7 @@ test('nunca bloquea: entrada rota, acción desconocida o configuración mala sal
   assert.match(r.stderr, /relativa/)
 })
 
-test('hooks.json: los hooks de estado son asíncronos y usan rutas del plugin', () => {
+test('hooks.json: los hooks de estado son asíncronos, el guardián síncrono, y usan rutas del plugin', () => {
   const { hooks } = JSON.parse(fs.readFileSync(HOOKS_JSON, 'utf8'))
   const deEstado = Object.entries(hooks).flatMap(([evento, grupos]) =>
     grupos.flatMap(g => g.hooks.filter(h => h.type === 'command').map(h => ({ evento, matcher: g.matcher, ...h }))),
@@ -146,12 +146,14 @@ test('hooks.json: los hooks de estado son asíncronos y usan rutas del plugin', 
     deEstado.map(h => [h.evento, h.matcher, h.command.split(' ').pop()]),
     [
       ['PreToolUse', 'Agent|Task', 'agente-inicio'],
+      ['PreToolUse', 'Write|Edit|MultiEdit|Bash', 'puerta'],
       ['PostToolUse', 'Write|Edit|MultiEdit', 'fichero'],
       ['SubagentStop', '*', 'agente-fin'],
     ],
   )
   for (const h of deEstado) {
-    assert.equal(h.async, true)
+    // El guardián tiene que ser síncrono: un hook asíncrono no puede denegar.
+    assert.equal(h.async, h.command.endsWith(' puerta') ? undefined : true)
     assert.match(h.command, /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/asdd-hook\.mjs" /)
   }
 })

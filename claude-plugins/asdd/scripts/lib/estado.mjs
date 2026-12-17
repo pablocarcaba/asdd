@@ -8,6 +8,7 @@ import path from 'node:path'
 import { leerCabecera } from './cabecera.mjs'
 import { dentroDe, relativa } from './config.mjs'
 import { listarAgentes } from './agentes.mjs'
+import { evidenciaDePuerta, PUERTAS_CON_EVIDENCIA } from './puertas.mjs'
 
 export const FORMATO = 1
 export const ESTADOS = ['borrador', 'validada', 'aprobada', 'en_curso', 'implementada']
@@ -497,6 +498,24 @@ export function generarEstado(rutas, { ahora = new Date() } = {}) {
     else ids.set(s.id, s.carpeta)
   }
 
+  // Reapertura de una spec (estado-pipeline.md): puertas en pasada/avisos sin evidencia de la versión actual.
+  // Son advertencias, no avisos: no hacen fallar --comprobar.
+  const advertencias = []
+  for (const s of specs) {
+    if (s.version == null) continue
+    for (const [puerta, resultado] of Object.entries(s.puertas ?? {})) {
+      if (resultado !== 'pasada' && resultado !== 'avisos') continue
+      if (!PUERTAS_CON_EVIDENCIA[puerta]) continue
+      const ev = evidenciaDePuerta(path.join(rutas.raiz, s.carpeta), puerta, resultado, s.version)
+      if (!ev.ok) {
+        advertencias.push({
+          fichero: s.carpeta,
+          mensaje: `puertas.${puerta}: ${resultado} sin evidencia de la versión ${s.version} (${ev.motivo}); la spec cambió después de la puerta: repetirla o anotar que los REQ cambiados no le afectan («Reapertura de una spec»)`,
+        })
+      }
+    }
+  }
+
   const fases = ESTADOS.map(estado => ({ estado, specs: specs.filter(s => s.estado === estado).length }))
   const tareasPorEstado = Object.fromEntries(ESTADOS.map(e => [e, 0]))
   let tareasTotal = 0
@@ -522,5 +541,6 @@ export function generarEstado(rutas, { ahora = new Date() } = {}) {
     specs,
     agentes: listarAgentes(rutas, { ahora }),
     avisos,
+    advertencias,
   }
 }

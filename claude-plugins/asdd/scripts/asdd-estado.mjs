@@ -7,7 +7,9 @@
 //   --raiz       raíz del proyecto (por defecto CLAUDE_PROJECT_DIR o el cwd)
 //   --html       escribe también el dashboard (ruta "html" de la config, o la
 //                de por defecto .claude/state/estado-asdd.html)
-//   --comprobar  no escribe nada; sale con 1 si hay avisos (útil en CI)
+//   --comprobar  no escribe nada; sale con 1 si hay avisos (útil en CI); las
+//                advertencias (puertas sin evidencia de la versión actual) se
+//                enseñan pero no hacen fallar
 //   --salida -   escribe el JSON en la salida estándar en vez de en el fichero
 
 import { fileURLToPath } from 'node:url'
@@ -63,6 +65,7 @@ function principal() {
     if (opciones.salida === '-') process.stdout.write(JSON.stringify(estado, null, 2) + '\n')
     if (opciones.comprobar) {
       for (const a of estado.avisos) console.error(`${a.fichero}: ${a.mensaje}`)
+      for (const a of estado.advertencias ?? []) console.error(`advertencia: ${a.fichero}: ${a.mensaje}`)
       return estado.avisos.length ? 1 : 0
     }
     return 0
@@ -72,6 +75,7 @@ function principal() {
   console.log(`${relativa(rutas.raiz, rutas.estado)}: ${estado.resumen.specs} specs (${partes})`)
   if (html) console.log(`${relativa(rutas.raiz, html)}: dashboard en solo lectura`)
   for (const a of estado.avisos) console.error(`aviso: ${a.fichero}: ${a.mensaje}`)
+  for (const a of estado.advertencias ?? []) console.error(`advertencia: ${a.fichero}: ${a.mensaje}`)
   return 0
 }
 

@@ -1,5 +1,5 @@
 {
-  "description": "ASDD pipeline automation hooks for Claude Code. Triggers next-stage asdd-* agents after each subagent completes, with conditional gating, and keeps the pipeline status (estado-asdd.json) up to date asynchronously.",
+  "description": "ASDD pipeline automation hooks for Claude Code. Triggers next-stage asdd-* agents after each subagent completes, with conditional gating, keeps the pipeline status (estado-asdd.json) up to date asynchronously, and guards the status headers (gate guard: no agent writes `aprobada`, and a gate result needs its report first).",
   "hooks": {
     "PreToolUse": [
       {
@@ -10,6 +10,16 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/asdd-hook.mjs\" agente-inicio",
             "async": true,
             "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/asdd-hook.mjs\" puerta",
+            "timeout": 10
           }
         ]
       }

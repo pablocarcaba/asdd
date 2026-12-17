@@ -131,6 +131,8 @@ for (const [nombre, config, mensaje] of [
   ['que es la raíz', { specs: '.' }, /sale de la raíz/],
   ['clave desconocida', { puerto: 8080 }, /clave desconocida/],
   ['no es texto', { specs: 3 }, /ruta de texto/],
+  ['guardián que no es booleano', { guardianDePuertas: 'no' }, /guardianDePuertas/],
+  ['senalesRa que no es un objeto', { senalesRa: ['src'] }, /senalesRa/],
 ]) {
   test(`rechaza la configuración con una ruta ${nombre}`, () => {
     const raiz = proyecto({ '.claude/asdd.config.json': JSON.stringify(config) })

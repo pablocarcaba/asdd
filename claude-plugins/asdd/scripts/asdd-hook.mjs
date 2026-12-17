@@ -1,11 +1,19 @@
 #!/usr/bin/env node
-// Hooks del marco ASDD para el estado del pipeline. Se configuran como
-// asíncronos en hooks/hooks.json y nunca bloquean: siempre salen con 0.
+// Hooks del marco ASDD para el estado del pipeline. Los tres primeros se
+// configuran como asíncronos en hooks/hooks.json y nunca bloquean: siempre
+// salen con 0.
 //
 //   node asdd-hook.mjs agente-inicio   PreToolUse (Agent): anota el agente
 //   node asdd-hook.mjs agente-fin      SubagentStop: lo retira
 //   node asdd-hook.mjs fichero         PostToolUse (Write|Edit): si el fichero
 //                                      está en las specs, regenera el estado
+//   node asdd-hook.mjs puerta          PreToolUse (Write|Edit|MultiEdit|Bash),
+//                                      síncrono: guardián de las puertas
+//                                      (lib/puertas.mjs). Solo deniega con
+//                                      una decisión «deny» en JSON; ante
+//                                      cualquier fallo, permite y avisa. Las
+//                                      órdenes «!» de la persona no pasan por
+//                                      aquí. Se apaga con "guardianDePuertas": false
 //
 // Lee la entrada del hook (JSON) por stdin. En un proyecto sin ASDD
 // (sin .claude/asdd.config.json ni carpeta de specs) no hace nada.
@@ -16,6 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { cargarConfig, dentroDe, esProyectoAsdd, resolverRaiz } from './lib/config.mjs'
 import { limpiarCaducados, registrarFin, registrarInicio } from './lib/agentes.mjs'
 import { regenerar } from './asdd-estado.mjs'
+import { revisarHerramienta } from './lib/puertas.mjs'
 
 const MAX_ENTRADA = 1024 * 1024
 const ESPERA_MS = 5000
@@ -86,6 +95,15 @@ export function ejecutarHook(accion, entrada, { ahora = new Date(), raiz } = {})
     return { hecho: true }
   }
 
+  if (accion === 'puerta') {
+    if (!rutas.guardianDePuertas) return { hecho: false, decision: 'permitir', avisos: [], motivo: 'guardián desactivado' }
+    const herramienta = entrada.tool_name
+    // Atajo barato: la mayoría de las órdenes no tocan nada de esto.
+    if (herramienta === 'Bash' && !/aprobad/.test(String(entrada.tool_input?.command ?? ''))) return { hecho: false, decision: 'permitir', avisos: [] }
+    const r = revisarHerramienta({ herramienta, entrada: entrada.tool_input ?? {}, specs: rutas.specs, raiz: rutas.raiz })
+    return { hecho: true, ...r }
+  }
+
   throw new Error(`acción desconocida: ${accion}`)
 }
 
@@ -93,7 +111,15 @@ async function principal() {
   const accion = process.argv[2]
   try {
     const entrada = await leerEntrada()
-    ejecutarHook(accion, entrada)
+    const r = ejecutarHook(accion, entrada)
+    if (accion === 'puerta') {
+      for (const a of r.avisos ?? []) process.stderr.write(`asdd-hook puerta: ${a}\n`)
+      if (r.decision === 'denegar') {
+        process.stdout.write(
+          JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: r.motivo } }) + '\n',
+        )
+      }
+    }
   } catch (e) {
     // Un fallo del panel nunca debe frenar el trabajo: se avisa y se sigue.
     process.stderr.write(`asdd-hook ${accion}: ${e.message}\n`)

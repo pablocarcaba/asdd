@@ -6,9 +6,14 @@
 //     "estado":  ".claude/state/estado-asdd.json", JSON que genera el marco
 //     "agentes": ".claude/state/agentes",          un fichero por agente en marcha
 //     "html":    false,                             o una ruta: dashboard estático
-//     "maxTareasCabecera": 50                      más tareas → casillas del cuerpo
+//     "maxTareasCabecera": 50,                     más tareas → casillas del cuerpo
+//     "guardianDePuertas": true,                   hook «puerta» (lib/puertas.mjs)
+//     "senalesRa": { … },                          detectores RA (lib/senales-ra.mjs)
+//     "retrabajo": { … }                           medida del retrabajo (asdd-retrabajo.mjs)
 //   }
-// Ninguna ruta puede ser absoluta ni salir de la raíz.
+// Ninguna ruta puede ser absoluta ni salir de la raíz. «senalesRa» y
+// «retrabajo» se validan en su propio módulo; aquí solo se comprueba que son
+// objetos.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -22,6 +27,9 @@ export const POR_DEFECTO = Object.freeze({
   agentes: '.claude/state/agentes',
   html: false,
   maxTareasCabecera: 50,
+  guardianDePuertas: true,
+  senalesRa: null,
+  retrabajo: null,
 })
 
 export class ErrorConfig extends Error {
@@ -77,9 +85,17 @@ export function cargarConfig(raiz) {
   if (!Number.isInteger(c.maxTareasCabecera) || c.maxTareasCabecera < 0) {
     throw new ErrorConfig('"maxTareasCabecera" debe ser un número entero mayor o igual que 0')
   }
+  if (typeof c.guardianDePuertas !== 'boolean') throw new ErrorConfig('"guardianDePuertas" debe ser true o false')
+  for (const clave of ['senalesRa', 'retrabajo']) {
+    const v = c[clave]
+    if (v !== null && (typeof v !== 'object' || Array.isArray(v))) throw new ErrorConfig(`"${clave}" debe ser un objeto JSON`)
+  }
   const rutas = {
     raiz,
     maxTareasCabecera: c.maxTareasCabecera,
+    guardianDePuertas: c.guardianDePuertas,
+    senalesRa: c.senalesRa ?? {},
+    retrabajo: c.retrabajo ?? {},
     specs: rutaDentro(raiz, c.specs, 'specs'),
     estado: rutaDentro(raiz, c.estado, 'estado'),
     agentes: rutaDentro(raiz, c.agentes, 'agentes'),
