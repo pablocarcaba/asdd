@@ -84,7 +84,7 @@ export function analizar(opciones) {
         throw new Error(`no se encuentra la base ${base} (usa --base REF o "senalesRa.base")`)
       }
       modo = `diff contra ${base} (${desde.slice(0, 9)})`
-      diff = git(raiz, ['diff', '-U0', '--no-color', '--no-ext-diff', '--diff-filter=AMR', desde])
+      diff = git(raiz, ['diff', '-U0', '--relative', '--no-color', '--no-ext-diff', '--diff-filter=AMR', desde])
     }
     entradas = [...leerDiff(diff)]
   }
