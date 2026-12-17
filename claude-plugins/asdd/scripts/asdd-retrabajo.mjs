@@ -2,7 +2,7 @@
 // Medida del retrabajo de una ola o de un tramo de la historia. Compara lo planificado con lo que hubo
 // que arreglar después (aceptación, hotfix), para ver en cada cierre de ola si el retrabajo sube o baja.
 //
-// Uso: node asdd-retrabajo.mjs [--rango A..B] [--olas O45,O46] [--sin-gh] [--json] [--raiz CARPETA]
+// Uso: node asdd-retrabajo.mjs [--rango A..B] [--olas O3,O4] [--sin-gh] [--json] [--raiz CARPETA]
 //   --rango A..B   fusiones y líneas cambiadas de ese tramo de git (p. ej. v1.2.0..v1.3.0 o
 //                  origin/main..origin/develop); también da las fechas para las incidencias
 //   --olas LISTA   tareas de esas olas en los planes de las specs (<specs>/*/tasks*)
@@ -229,7 +229,7 @@ function leerArgumentos(argv) {
     else if (a === '-h' || a === '--ayuda') o.ayuda = true
     else throw new Error(`opción desconocida: ${a}`)
   }
-  if (!o.ayuda && !o.rango && !o.olas) throw new Error('indica --rango A..B, --olas O45,O46 o las dos')
+  if (!o.ayuda && !o.rango && !o.olas) throw new Error('indica --rango A..B, --olas O3,O4 o las dos')
   return o
 }
 

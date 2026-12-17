@@ -11,7 +11,7 @@ import { configRetrabajo, esFusionDeRetrabajo, esRamaDeRetrabajo, esTareaDeRetra
 describe('clasificación', () => {
   it('tareas de UAT, de una incidencia o de arreglo son retrabajo', () => {
     assert.equal(esTareaDeRetrabajo('UAT-391-LISTA: la lista de pedidos distingue…'), true)
-    assert.equal(esTareaDeRetrabajo('Ajuste de la ficha (#523)'), true)
+    assert.equal(esTareaDeRetrabajo('Ajuste de la ficha (#42)'), true)
     assert.equal(esTareaDeRetrabajo('Corrige el total del pedido'), true)
     assert.equal(esTareaDeRetrabajo('Crear entidad Cliente'), false)
   })
@@ -20,21 +20,21 @@ describe('clasificación', () => {
     assert.equal(esRamaDeRetrabajo('hotfix/1.2.5'), true)
     assert.equal(esRamaDeRetrabajo('uat'), true)
     assert.equal(esRamaDeRetrabajo('feat/exportar-facturas'), false)
-    assert.equal(esFusionDeRetrabajo('merge(uat): #531, filtro de fechas'), true)
+    assert.equal(esFusionDeRetrabajo('merge(uat): #57, filtro de fechas'), true)
     assert.equal(esFusionDeRetrabajo('merge(release/1.3.0): altas en bloque L1-L3'), false)
-    assert.equal(esFusionDeRetrabajo('Merge pull request #532 from org/release/1.2.0'), false)
-    assert.equal(esFusionDeRetrabajo('feat(pedidos): exportación (#462)'), false)
+    assert.equal(esFusionDeRetrabajo('Merge pull request #58 from org/release/1.2.0'), false)
+    assert.equal(esFusionDeRetrabajo('feat(pedidos): exportación (#31)'), false)
   })
 })
 
 describe('medir', () => {
   const tareas = [
-    { id: 'TASK-1', titulo: 'Crear A', ola: 'O45' },
-    { id: 'TASK-2', titulo: 'UAT-400: arreglo', ola: 'O45' },
-    { id: 'TASK-3', titulo: 'Crear B', ola: 'O46' },
+    { id: 'TASK-1', titulo: 'Crear A', ola: 'O3' },
+    { id: 'TASK-2', titulo: 'UAT-40: arreglo', ola: 'O3' },
+    { id: 'TASK-3', titulo: 'Crear B', ola: 'O4' },
   ]
   it('por olas cuenta solo las tareas de esas olas', () => {
-    const m = medir({ tareas, historia: null, incidencias: null, olas: ['O45'] })
+    const m = medir({ tareas, historia: null, incidencias: null, olas: ['O3'] })
     assert.deepEqual(m.filas, [{ medida: 'Tareas de los planes', plan: 1, retrabajo: 1, porcentaje: '50 %' }])
     assert.match(formatear(m), /\| Tareas de los planes \| 1 \| 1 \| 50 % \|/)
     assert.match(formatear(m), /no disponibles/)
@@ -42,8 +42,8 @@ describe('medir', () => {
   it('con un tramo, las tareas que citan sus commits, fusiones y líneas', () => {
     const historia = {
       conFusiones: true,
-      desde: '2026-12-01',
-      hasta: '2026-12-02',
+      desde: '2025-03-03',
+      hasta: '2025-03-04',
       cambios: [
         { retrabajo: true, lineas: 30, tareas: ['TASK-2'] },
         { retrabajo: false, lineas: 70, tareas: [] },
