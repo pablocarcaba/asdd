@@ -1,0 +1,36 @@
+# Plantilla ASDD: SonarQube Community Build SOLO en el equipo de una persona, para el análisis de calidad completo
+# (deuda técnica, complejidad, duplicados, puntos calientes de seguridad). No va en la CI ni en ningún servidor.
+# Copie a infra/calidad/sonarqube/compose.yml del proyecto. Lo arranca y lo usa analisis-sonarqube.sh; la primera
+# vez, ver README.md de las plantillas de calidad (cambiar la contraseña de admin y crear el token).
+#
+#   docker compose -f infra/calidad/sonarqube/compose.yml up -d     # arrancar (http://127.0.0.1:9000)
+#   docker compose -f infra/calidad/sonarqube/compose.yml down      # parar (los volúmenes se conservan)
+#
+# Solo escucha en 127.0.0.1. Base de datos H2 embebida en su volumen: basta para un único usuario local y no
+# lleva datos personales (analiza el código, no los datos). Sin telemetría.
+# Fije la imagen por versión y digest: sustituya <versión> y <digest> (analisis-sonarqube.sh se niega a arrancar
+# con los marcadores).
+name: calidad-sonarqube
+
+services:
+  sonarqube:
+    image: docker.io/library/sonarqube:<versión>-community@sha256:<digest>
+    ports:
+      - '127.0.0.1:9000:9000'
+    environment:
+      # Docker Desktop no deja subir vm.max_map_count desde aquí; con un solo nodo local la comprobación sobra.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+      SONAR_TELEMETRY_ENABLE: 'false'
+    volumes:
+      - datos:/opt/sonarqube/data
+      - extensiones:/opt/sonarqube/extensions
+      - registros:/opt/sonarqube/logs
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    restart: 'no'
+
+volumes:
+  datos:
+  extensiones:
+  registros:

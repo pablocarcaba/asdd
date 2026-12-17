@@ -1,0 +1,31 @@
+# Plantilla: lo que Semgrep no analiza. Copie a .semgrepignore en la raíz. Con este fichero Semgrep deja de usar
+# sus exclusiones por defecto, así que se repiten aquí. Formato de .gitignore.
+
+# Fuentes que no se leen nunca (las mismas que SEC-LG-01 de las reglas de seguridad y senalesRa.excluir).
+# <ruta-con-datos-reales>/
+
+# Documentación, dependencias, generados y cachés.
+docs/
+node_modules/
+dist/
+build/
+coverage/
+tmp/
+.nx/
+.claude/
+*.min.js
+*.tsbuildinfo
+**/generated/
+
+# Pruebas: datos inventados, certificados y contraseñas de contenedores efímeros, ficheros que violan reglas a
+# propósito. Su riesgo lo cubren el detector de secretos y el lint.
+*.spec.ts
+*.spec.tsx
+*.test.ts
+*.test.tsx
+*.int.spec.ts
+*.fixture.ts
+*.bats
+**/testing/
+**/__fixtures__/
+**/e2e/

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$comentario": "Plantilla: ficheros, exportaciones y dependencias sin usar con knip. Solo informa en la CI (knip --no-exit-code). Copie a knip.json en la raíz y declare los puntos de entrada reales del proyecto. Script de package.json: \"calidad:codigo-muerto\": \"knip --no-exit-code --no-progress\".",
+  "entry": [
+    "apps/*/src/main.{ts,tsx}",
+    "src/main.{ts,tsx}",
+    "tools/**/*.{mjs,js,ts}",
+    "**/*.spec.{ts,tsx}",
+    "**/*.test.{ts,tsx}",
+    "**/vitest*.config.{ts,mts}",
+    "**/vite.config.{ts,mts}",
+    "**/eslint.config.mjs"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "apps/**/*.{ts,tsx}", "libs/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}", "tools/**/*.{ts,tsx,mjs}"],
+  "ignore": ["**/*.fixture.ts", "**/generated/**", "**/dist/**"],
+  "ignoreDependencies": ["jscpd"],
+  "ignoreBinaries": []
+}

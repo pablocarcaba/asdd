@@ -1,0 +1,28 @@
+{
+  "$comentario": "Plantilla: código duplicado con jscpd. Solo informa (sin threshold): la CI no falla por ello. Copie a .jscpd.json en la raíz y ajuste path e ignore. Script de package.json: \"calidad:duplicados\": \"jscpd\".",
+  "path": ["src", "apps", "libs", "packages"],
+  "format": ["typescript", "tsx", "javascript"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.int.spec.ts",
+    "**/*.fixture.ts",
+    "**/testing/**",
+    "**/__fixtures__/**",
+    "**/generated/**",
+    "**/vitest*.config.*",
+    "**/vite.config.*"
+  ],
+  "minTokens": 70,
+  "minLines": 8,
+  "reporters": ["console", "json"],
+  "output": "tmp/calidad/jscpd",
+  "gitignore": true,
+  "absolute": false
+}
