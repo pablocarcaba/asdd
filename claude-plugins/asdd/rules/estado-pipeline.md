@@ -106,6 +106,34 @@ Add every new file (a new wave, for example) to the index table. Until it is add
 4. **Valid values only.** Use exactly the values listed above. The generator reports anything else as a warning, and the spec shows up as "sin estado" in the panel.
 5. **No secrets or absolute paths** in headers.
 
+## Gate guard (guardián de las puertas)
+
+A synchronous `PreToolUse` hook (`asdd-hook.mjs puerta`, matcher `Write|Edit|MultiEdit|Bash`; logic in `scripts/lib/puertas.mjs`) checks every write to a status header **before** it happens and **denies** it when:
+
+| Header change | Evidence it requires |
+|---|---|
+| `estado: aprobada` (spec) or a task newly set to `aprobada`, with any tool (also `sed -i`, `perl -i`, `tee`, `python -c` or `node -e` from Bash) | None: always denied (rule 3). The person approves from their own terminal (`! sed … && git commit`): commands typed with `!` do not go through hooks |
+| `puertas.validacion` → `pasada` or `avisos`, or keeping it so while `version` changes | A revision (`## …` section) of `spec-validation-report.md` that cites that version and the decision (`PASSED` or `PASSED_WITH_WARNINGS`) |
+| `puertas.qa` → `pasada` or `avisos` | A `qa*.md` or `spec-coverage*.md` in the spec folder that cites the version and the decision |
+| `puertas.seguridad` → `pasada` or `avisos` | A `security-gate*.md` in the spec folder that cites the version and the decision |
+
+The version is recognised as `v1.4.2` / `1.4.2` or, for an integer, as `versión 7`, `version: 7` or `v0.1.7`. That is why every gate report writes **the spec version and its decision** in the same revision, and is written **before** the header. `bloqueada`, `pendiente` and `no_aplica` need no evidence.
+
+The guard is fail-safe: if it cannot read or parse something, it allows the call and warns on standard error. It never blocks the person, only agents. Turn it off with `"guardianDePuertas": false` in `.claude/asdd.config.json`.
+
+## Reopening a spec (reapertura: which gates go back)
+
+When the Spec Agent changes `requirements.md` (`version` +1):
+
+| Gate | What happens | Who |
+|---|---|---|
+| `validacion` | **Always** back to `pendiente` | Spec Agent, in the same write (the guard denies otherwise) |
+| `qa` | Stays, but **expires** if the changed REQs have criteria the gate covered, or if that cannot be told | QA Agent: repeats the gate on the delta, or notes in its report, citing the new version, that the changed REQs do not affect it |
+| `seguridad` | Same as `qa`, if the changed REQs touch personal data, authorization, files, secrets or integrations (the project security rules), or if that cannot be told | Security Agent |
+| `accesibilidad` | Same as `qa`, if the changed REQs touch the user interface | The person or QA |
+
+`asdd-estado.mjs --comprobar` shows as a **warning** (`advertencia`; it does not fail and exits 0) every `validacion`, `qa` or `seguridad` gate in `pasada` or `avisos` without a report that cites the current version: the list of gates to repeat or confirm. The warnings are also written to `estado-asdd.json` (`advertencias`).
+
 ## Regenerating the status
 
 The framework hooks regenerate `estado-asdd.json` automatically when a file under the specs folder is written. To regenerate or check it by hand:
@@ -113,7 +141,7 @@ The framework hooks regenerate `estado-asdd.json` automatically when a file unde
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-estado.mjs"             # writes .claude/state/estado-asdd.json
 node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-estado.mjs" --html      # also the read-only dashboard
-node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-estado.mjs" --comprobar # CI: exit 1 if any header is invalid
+node "${CLAUDE_PLUGIN_ROOT}/scripts/asdd-estado.mjs" --comprobar # CI: exit 1 if any header is invalid; reopening warnings do not fail
 ```
 
-Paths are configurable in `.claude/asdd.config.json` (`specs`, `estado`, `agentes`, `html`) and are always relative to the project root; `maxTareasCabecera` sets the header-mode limit.
+Paths are configurable in `.claude/asdd.config.json` (`specs`, `estado`, `agentes`, `html`) and are always relative to the project root; `maxTareasCabecera` sets the header-mode limit and `guardianDePuertas` turns the gate guard on or off.
